@@ -1,5 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createServerClient } from "@supabase/ssr";
+// Aliased to avoid confusion with our own service-role factory in
+// lib/supabase-server.ts, which is also named createServerClient. This one is
+// the @supabase/ssr cookie-based client (anon key) used for the auth gate.
+import { createServerClient as createSupabaseSSRClient } from "@supabase/ssr";
 
 /**
  * Next.js middleware for protecting routes.
@@ -16,9 +19,9 @@ import { createServerClient } from "@supabase/ssr";
  */
 export async function middleware(request: NextRequest) {
   // Carry cookies through so the session can be refreshed and written back.
-  let response = NextResponse.next({ request });
+  const response = NextResponse.next({ request });
 
-  const supabase = createServerClient(
+  const supabase = createSupabaseSSRClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
